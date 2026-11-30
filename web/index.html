@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SynthKeep · 本地游戏管理助手</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-viewmode="grid">
+<div id="bgLayer"></div>
+
+<div class="app">
+  <!-- 侧边栏 -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-text"><b>SynthKeep</b><span>本地游戏管理助手</span></div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="library">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        游戏库 <span class="nav-badge" id="navCount">0</span><span class="nav-caret" id="libCaret">▾</span>
+      </button>
+      <!-- v1.4 分组移入游戏库，成为点击「游戏库」后展开的子面板 -->
+      <div class="group-section" id="groupSection" style="display:none">
+        <div class="group-list" id="groupList"></div>
+      </div>
+      <button class="nav-item" data-view="stats">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+        统计
+      </button>
+      <button class="nav-item" id="settingsNavBtn" data-view="settings-system" data-settings-parent>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        设置 <span class="nav-caret" id="settingsCaret">▾</span>
+      </button>
+      <!-- v5.0.5 设置拆分为五个子页，通过此处展开进入 -->
+      <div class="settings-subnav nav-collapsed" id="settingsSubnav">
+        <button class="nav-item sub" data-view="settings-system" data-settings-sub><span class="ss-dot"></span>系统设置</button>
+        <button class="nav-item sub" data-view="settings-skin" data-settings-sub><span class="ss-dot"></span>外观设置</button>
+        <button class="nav-item sub" data-view="settings-advanced" data-settings-sub><span class="ss-dot"></span>高级设置</button>
+        <button class="nav-item sub" data-view="settings-about" data-settings-sub><span class="ss-dot"></span>软件信息</button>
+      </div>
+    </nav>
+
+  </aside>
+
+  <!-- 主区域 -->
+  <main class="main">
+
+    <!-- 顶栏 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="viewTitle">游戏管理</h1>
+        <span class="subtitle" id="viewSubtitle">可自动化的游戏管理工具</span>
+      </div>
+      <div class="topbar-right"></div>
+    </header>
+
+    <!-- 游戏库视图 -->
+    <section class="view" id="view-library">
+      <div class="toolbar">
+        <button class="primary-btn toolbar-btn" id="filterBtn" title="搜索并按分组 + 标签组合筛选">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M7 12h10M10 19h4"/></svg>
+          <span id="filterBtnLabel">筛选</span>
+        </button>
+        <button class="primary-btn toolbar-btn" id="addGameBtn" title="手动选择游戏程序添加">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          手动添加游戏
+        </button>
+        <!-- v5.2：恢复 v1.4.11 的一键导入入口（扫描 Steam/WeGame/Epic/Ubisoft/EA + 自定义目录） -->
+        <button class="primary-btn toolbar-btn" id="autoImportBtn" title="扫描本机游戏平台，一键导入游戏库">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M3 21h18"/><path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/></svg>
+          一键导入游戏
+        </button>
+        <button class="primary-btn toolbar-btn" id="autoManageBtn" title="按资料源自动补全资料、标签与分组">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l1.9 5.1 5.1 1.9-5.1 1.9L12 16.5l-1.9-5.1L5 9.5l5.1-1.9L12 2.5Z"/></svg>
+          自动化管理
+        </button>
+        <!-- v4.3：仅在「未知游戏」视图显示 -->
+        <button class="primary-btn toolbar-btn" id="autoDetectBtn" style="display:none" title="重新检测未知游戏的资料，资料齐全的会自动归入全部游戏">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/><path d="M11 8v3l2 2"/></svg>
+          自动检测
+        </button>
+        <button class="primary-btn toolbar-btn" id="newFolderBtn" title="新建文件夹（在文件夹内点击则创建二级文件夹）">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v6M9 14h6"/></svg>
+          新建文件夹
+        </button>
+        <button class="primary-btn toolbar-btn" id="selectModeBtn" title="批量选择游戏">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
+          选择
+        </button>
+        <button class="ghost-btn toolbar-btn" id="folderBackBtn" style="display:none" title="返回全部分组文件夹">← 全部文件夹</button>
+        <div class="toolbar-spacer"></div>
+        <div class="sortbox">
+          <label>排序</label>
+          <select id="sortSelect">
+            <option value="name">名称</option>
+            <option value="size">占用空间</option>
+            <option value="time">运行时长</option>
+            <option value="last">最后运行</option>
+            <option value="bgm_rating">社区评分</option>
+            <option value="rating">我的评分</option>
+          </select>
+          <button class="icon-btn" id="sortDirBtn" title="切换升降序">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+          </button>
+        </div>
+        <div class="viewtoggle">
+          <button class="icon-btn active" id="gridBtn" title="网格视图"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+          <button class="icon-btn" id="listBtn" title="列表视图"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
+        </div>
+        <!-- v2.5 界面显示选项：翻页模式 + 封面比例 -->
+        <div class="display-opts" id="displayOpts">
+          <button class="icon-btn" id="displayOptBtn" title="界面显示选项"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h7M15 18h5"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="13" cy="18" r="2"/></svg></button>
+          <div class="display-pop" id="displayPop" style="display:none">
+            <div class="dp-title">界面显示选项</div>
+            <div class="dp-section">
+              <div class="dp-label">翻页模式</div>
+              <div class="dp-row" id="pageModeRow">
+                <button class="dp-btn" data-mode="horizontal" title="卡片按列排列，左右滚动浏览">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="7" height="10" rx="1.5"/><rect x="11" y="7" width="7" height="10" rx="1.5"/><path d="M21 9l2 3-2 3"/></svg>
+                  <span>左右滚动</span>
+                </button>
+                <button class="dp-btn active" data-mode="vertical" title="卡片多行排列，上下滚动浏览">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2" width="10" height="7" rx="1.5"/><rect x="7" y="11" width="10" height="7" rx="1.5"/><path d="M9 21l3 2 3-2"/></svg>
+                  <span>上下滚动</span>
+                </button>
+                <button class="dp-btn" data-mode="paged" title="按页展示，底部显示页码">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 21h10M9 18h6"/></svg>
+                  <span>分页展示</span>
+                </button>
+              </div>
+            </div>
+            <div class="dp-section">
+              <div class="dp-label">游戏卡片封面</div>
+              <div class="dp-row" id="coverShapeRow">
+                <button class="dp-btn active" data-shape="portrait" title="竖矩形 2:3">
+                  <span class="dp-shape sh-portrait"></span><span>竖矩形</span>
+                </button>
+                <button class="dp-btn" data-shape="landscape" title="横矩形 16:9">
+                  <span class="dp-shape sh-landscape"></span><span>横矩形</span>
+                </button>
+                <button class="dp-btn" data-shape="square" title="正方形 1:1">
+                  <span class="dp-shape sh-square"></span><span>正方形</span>
+                </button>
+              </div>
+            </div>
+            <div class="dp-hint" id="dpHint">上下滚动：鼠标滚轮上下浏览卡片</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- v1.9 批量操作条（进入选择模式后显示） -->
+      <div class="bulkbar" id="bulkBar" style="display:none">
+        <label class="check-row bulk-all"><input type="checkbox" id="selectAllChk"><span>全选</span></label>
+        <span class="bulk-count" id="bulkCount">已选 0 项</span>
+        <div class="toolbar-spacer"></div>
+        <button class="secondary-btn toolbar-btn" id="bulkSyncBtn" disabled title="更新所选游戏的联网资料（原名 / 译名 / 评分 / 简介 / 开发商 / 封面）并同步 Bangumi 账户数据">同步资料</button>
+        <button class="secondary-btn toolbar-btn" id="bulkGroupBtn" disabled>分组管理</button>
+        <button class="secondary-btn toolbar-btn" id="bulkTagBtn" disabled>标签管理</button>
+        <button class="danger-btn toolbar-btn" id="bulkDelBtn" disabled>删除</button>
+        <button class="ghost-btn toolbar-btn" id="bulkExitBtn">退出选择</button>
+      </div>
+
+      <!-- v1.3 左右布局：游戏区 + 右侧标签统计栏 -->
+      <div class="library-body">
+        <div class="library-scroll-wrap" id="libWrap">
+          <div class="library-main" id="libraryMain">
+            <div class="folder-grid" id="folderGrid" style="display:none"></div>
+            <div class="direct-games-head" id="directGamesHead" style="display:none"></div>
+            <div class="game-grid" id="gameGrid"></div>
+            <div class="game-list" id="gameList" style="display:none"></div>
+
+            <div class="empty-state" id="emptyState" style="display:none">
+              <div class="empty-icon">
+                <svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 8h12a4 4 0 0 1 4 4v3a3 3 0 0 1-5.2 2L15 15H9l-1.8 2A3 3 0 0 1 2 15v-3a4 4 0 0 1 4-4Z"/><path d="M7 11v3M5.5 12.5h3"/></svg>
+              </div>
+              <h2>游戏库还是空的</h2>
+              <p>点上方「一键导入游戏」自动扫描，或「手动添加游戏」自己选程序。</p>
+              <button class="primary-btn" onclick="document.getElementById('addGameBtn').click()">添加第一个游戏</button>
+            </div>
+          </div>
+          <!-- v2.5 常驻可见的主题滚动条（不受浏览器渐隐滚动条影响） -->
+          <div class="lib-vbar" id="libVBar"><div class="lib-vthumb" id="libVThumb"></div></div>
+          <div class="lib-hbar" id="libHBar"><div class="lib-hthumb" id="libHThumb"></div></div>
+          <div class="pager" id="pager" style="display:none"></div>
+        </div>
+        <!-- 右侧标签统计栏（标签的新建/重命名/删除统一在「编辑游戏」里做） -->
+        <aside class="tag-sidebar" id="tagSidebar">
+          <div class="tag-side-head">
+            <span>标签统计</span>
+          </div>
+          <div class="tag-side-list" id="tagSideList"></div>
+          <div class="tag-side-head tag-side-head2">
+            <span>状态统计</span>
+          </div>
+          <div class="tag-side-list tag-side-list2" id="statusSideList"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 统计视图 -->
+    <section class="view" id="view-stats" style="display:none">
+      <div class="stat-cards">
+        <div class="stat-card"><div class="stat-label">游戏总数</div><div class="stat-value" id="statCount">0</div><div class="stat-unit">款</div></div>
+        <div class="stat-card"><div class="stat-label">累计游戏时长</div><div class="stat-value" id="statTime">0</div><div class="stat-unit">小时</div></div>
+        <div class="stat-card"><div class="stat-label">占用空间合计</div><div class="stat-value" id="statSize">0</div><div class="stat-unit">GB</div></div>
+        <div class="stat-card"><div class="stat-label">正在运行</div><div class="stat-value" id="statRunning">0</div><div class="stat-unit">款</div></div>
+      </div>
+      <!-- v1.3 时段统计 -->
+      <div class="period-cards">
+        <div class="period-card"><div class="p-label">今日游戏时长</div><span class="p-value" id="statToday">0</span><span class="p-unit">小时</span></div>
+        <div class="period-card"><div class="p-label">本周游戏时长</div><span class="p-value" id="statWeek">0</span><span class="p-unit">小时</span></div>
+        <div class="period-card"><div class="p-label">本月游戏时长</div><span class="p-value" id="statMonth">0</span><span class="p-unit">小时</span></div>
+        <div class="period-card"><div class="p-label">今年游戏时长</div><span class="p-value" id="statYear">0</span><span class="p-unit">小时</span></div>
+      </div>
+      <div class="panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <h3>游戏统计表</h3>
+          <button class="secondary-btn" id="exportReviewsBtn">导出评价汇总 txt</button>
+        </div>
+        <p class="panel-desc">各游戏评价、时长与时段分布一览。</p>
+        <div class="stat-table-wrap">
+          <table class="stat-table">
+            <thead><tr>
+              <th class="sortable" data-sort="name">游戏</th>
+              <th class="sortable" data-sort="rating">评价</th>
+              <th class="num sortable" data-sort="today">今日</th>
+              <th class="num sortable" data-sort="week">本周</th>
+              <th class="num sortable" data-sort="month">本月</th>
+              <th class="num sortable" data-sort="year">今年</th>
+              <th class="num sortable" data-sort="total">累计</th>
+              <th class="num sortable" data-sort="size">占用</th>
+            </tr></thead>
+            <tbody id="statTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="rank-head">
+          <h3>游戏时长排行</h3>
+          <div class="rank-tabs" id="rankTabs">
+            <button class="rank-tab active" data-period="day">日</button>
+            <button class="rank-tab" data-period="week">周</button>
+            <button class="rank-tab" data-period="month">月</button>
+            <button class="rank-tab" data-period="year">年</button>
+          </div>
+        </div>
+        <p class="panel-desc" id="rankCompareLabel">对比昨日</p>
+        <div id="rankList" class="rank-list"></div>
+      </div>
+    </section>
+
+    <!-- 设置视图 -->
+    <section class="view settings-root" id="view-settings" style="display:none">
+      <!-- v5.0.5 设置拆分为五个子页；v5.0.7 每个小标题独立卡片 -->
+      <div class="settings-view active" data-settings-view="settings-system">
+        <div class="panel settings-panel">
+          <h3>开机自启动</h3>
+          <p class="panel-desc">开启后，Windows 登录时会自动在后台启动 SynthKeep，游戏计时不中断。</p>
+          <label class="check-row switch-row"><input type="checkbox" id="autostartChk"><span>开机自动启动 SynthKeep</span></label>
+          <div class="skin-row" style="margin-top:14px">
+            <button class="secondary-btn" id="saveAutostartBtn">保存设置</button>
+          </div>
+        </div>
+
+        <div class="panel settings-panel">
+          <h3>运行环境（Locale Emulator）</h3>
+          <p class="panel-desc">集成 Locale Emulator 后，勾选了「以日语环境运行」的游戏会由 LE 自动以日文区域启动，无需再手动右键。请先安装 LE（LEInstaller.exe），本工具会自动找到它。</p>
+          <div class="le-panel">
+            <div class="le-row">
+              <span class="le-k">LE 程序</span>
+              <span class="le-v" id="lePathText">检测中…</span>
+            </div>
+            <div class="le-row">
+              <span class="le-k">启动配置</span>
+              <select id="leProfileSelect" class="form-select le-select"></select>
+            </div>
+            <div class="le-actions">
+              <button class="secondary-btn" id="leDetectBtn">重新检测</button>
+              <button class="ghost-btn" id="leBrowseBtn">手动指定 LEProc.exe</button>
+              <button class="primary-btn" id="leSaveBtn">保存配置</button>
+            </div>
+            <p class="hint" id="leStateText">正在检测 Locale Emulator…</p>
+          </div>
+          <div class="jp-tip" style="margin-top:12px">
+            <div class="jp-tip-title">备用手动方式（无法自动转区时）</div>
+            <ol class="jp-steps">
+              <li>游戏启动程序（.exe）上点<strong>右键</strong> → 「Locale Emulator」</li>
+              <li>右侧二级菜单点第一项 <code>Run in Japanese</code></li>
+            </ol>
+            <p class="hint">手动启动的游戏 SynthKeep 抓不到进程，不会计时。</p>
+          </div>
+        </div>
+
+        <div class="panel settings-panel">
+          <h3>启动权限</h3>
+          <p class="panel-desc">SynthKeep 自身以管理员权限运行。开启下方开关后，游戏会以<strong>普通权限</strong>启动，这样 Magpie 等画面拉伸 / 窗口工具无需管理员即可作用到游戏窗口。</p>
+          <label class="check-row switch-row"><input type="checkbox" id="unelevatedGameChk" checked><span>游戏以普通权限启动（推荐）</span></label>
+          <p class="hint">关闭后所有游戏将继承管理员权限（旧版行为）。个别游戏自身强制要求管理员时，会自动回退到高权限启动，仍不会弹 UAC。</p>
+          <div class="skin-row" style="margin-top:16px">
+            <button class="secondary-btn" id="savePermBtn">保存设置</button>
+          </div>
+        </div>
+
+        <div class="panel settings-panel">
+          <h3>数据库管理</h3>
+          <p class="panel-desc">数据保存在 SynthKeep_Data，可导出备份 / 导入恢复（导入前自动备份，同名跳过）。</p>
+          <div class="skin-row data-manage-row">
+            <button class="secondary-btn" id="openDataDir2">打开数据库目录</button>
+            <button class="secondary-btn" id="exportDataBtn">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
+              导出数据库
+            </button>
+            <button class="secondary-btn" id="importPvnBtn" title="导入 PotatoVN 导出的 .zip 压缩包，无需解压">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              导入PotatoVN数据
+            </button>
+            <button class="secondary-btn" id="importAdmBtn" title="导入 SynthKeep 自己导出的 .zip 备份">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              导入SynthKeep数据
+            </button>
+          </div>
+          <div class="skin-row data-manage-row" style="margin-top:10px">
+            <button class="secondary-btn" id="recalcSizeBtn" title="按游戏安装根目录重新统计，修正只算了 bin/x64 等子目录导致的偏小">重新计算占用空间</button>
+            <button class="secondary-btn" id="rescanPathBtn" title="按当前抓取规则修正库里抓错的启动程序：手游改抓启动器、galgame 优先中文版">重新扫描启动路径</button>
+          </div>
+          <p class="hint" id="recalcSizeState"></p>
+          <p class="hint" id="rescanPathState"></p>
+          <div id="rescanPathPreview" style="display:none;margin-top:10px;max-height:280px;overflow:auto;border:1px solid var(--border-strong);border-radius:9px;padding:8px 10px;font-size:12px"></div>
+          <p class="hint" id="exportState"></p>
+          <p class="hint" id="pvnImportState"></p>
+        </div>
+
+        <div class="panel settings-panel">
+          <h3>恢复初始数据</h3>
+          <p class="panel-desc">按需清除库中数据，操作不可撤销，建议先导出数据库进行备份。</p>
+          <div class="skin-row data-manage-row">
+            <button class="danger-btn" id="resetDataBtn">清除全部数据</button>
+            <button class="danger-btn" id="clearGroupsBtn">清除分组数据</button>
+            <button class="danger-btn" id="clearMetaBtn">清除资料数据</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-view" data-settings-view="settings-skin" style="display:none">
+        <div class="panel settings-panel">
+          <h3>颜色设定</h3>
+          <p class="panel-desc">选择喜欢的配色，或自定义主题色。设置保存在 exe 同目录的数据文件夹。</p>
+          <div class="skin-row">
+            <label>色调模式</label>
+            <select id="colorModeSelect" class="form-select" style="width:auto;min-width:120px">
+              <option value="dark">深色系</option>
+              <option value="light">浅色系</option>
+              <option value="system">跟随系统</option>
+            </select>
+            <button class="ghost-btn" id="resetThemeBtn" title="把颜色设定（色调模式 / 主色调 / 辅助色 / 背景色 / 文字色 / 界面透明度）恢复为默认，不影响背景图片">恢复默认设定</button>
+          </div>
+          <div class="skin-divider"></div>
+          <div class="preset-row" id="presetRow"></div>
+          <div class="skin-row">
+            <label>主色调</label>
+            <input type="color" id="accentColor" value="#b07c28">
+            <label>辅助色</label>
+            <input type="color" id="accent2Color" value="#deae4e">
+          </div>
+          <div class="skin-row" style="gap:10px">
+            <label>背景色</label>
+            <input type="color" id="bgColor" value="#14161c">
+            <label>文字色</label>
+            <input type="color" id="textColor" value="#eef1f7">
+            <button class="ghost-btn" id="resetTextColorBtn" title="清除自定义，跟随当前色调模式的默认文字色">默认</button>
+          </div>
+          <div class="skin-row">
+            <label>界面透明度 <span id="panelAlphaVal">85%</span></label>
+            <input type="range" id="panelAlphaRange" min="10" max="100" value="85" title="调节统计卡、设置面板等界面元素的透明度，10% 几乎全透明">
+          </div>
+        </div>
+
+        <div class="panel settings-panel">
+          <h3>背景图片</h3>
+          <p class="panel-desc">选一张图片作为游戏库背景，文件会复制到 SynthKeep_Data/skins 下。可调节显示强度，让文字更清晰。</p>
+          <div class="skin-row">
+            <button class="secondary-btn" id="pickBgBtn">选择背景图片</button>
+            <button class="ghost-btn" id="clearBgBtn">移除背景</button>
+          </div>
+          <div class="skin-row">
+            <div class="bg-preview" id="bgPreview"><span>无背景图</span></div>
+          </div>
+          <div class="skin-row">
+            <label>背景显示强度 <span id="bgAlphaVal">50%</span></label>
+            <input type="range" id="bgAlphaRange" min="0" max="100" value="50" title="100% 完全透明（看不到背景），0% 完全不透明（背景最清晰）">
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-view" data-settings-view="settings-advanced" style="display:none">
+        <div class="panel settings-panel" id="advancedPanel">
+          <h3>网络代理</h3>
+          <p class="panel-desc">联网补全资料（VNDB / Bangumi）时使用。开启代理或 VPN 后会自动检测本机代理端口，通常无需手动设置。</p>
+          <div class="net-status">
+            <span class="net-dot" id="netDot"></span>
+            <span class="net-text" id="netText">正在检测…</span>
+            <button class="ghost-btn" id="netRedetectBtn">重新检测</button>
+          </div>
+          <div class="form-row" style="margin-top:12px">
+            <div class="input-group">
+              <input type="text" id="proxyInput" placeholder="可选：手动代理，如 http://127.0.0.1:7890">
+              <button class="secondary-btn" id="proxySaveBtn">保存</button>
+            </div>
+            <p class="hint" id="proxyHint">留空表示自动检测。仅支持 HTTP / HTTPS 代理；填错会先尝试该代理再回退直连。</p>
+          </div>
+        </div>
+
+        <div class="panel settings-panel">
+          <h3>账号登录 <span class="bgm-token-state" id="bgmTokenState">未登录</span></h3>
+          <p class="panel-desc">登录 Bangumi 后可导入个人账户数据，增强本地游戏自动化管理能力。</p>
+          <div class="bgm-login-row">
+            <button class="primary-btn" id="bgmLoginBtn">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+              使用 Bangumi 账号登录
+            </button>
+            <button class="ghost-btn" id="bgmLogoutBtn" style="display:none">退出登录</button>
+            <button class="ghost-btn" id="bgmCancelBtn" style="display:none">取消登录</button>
+          </div>
+          <p class="hint" id="bgmLoginHint" style="display:none"></p>
+          <details class="bgm-advanced">
+            <summary>手动填入令牌（高级）</summary>
+            <div class="input-group" style="margin-top:8px">
+              <input type="password" id="bgmTokenInput" placeholder="粘贴令牌（可跳过登录步骤）" autocomplete="off">
+              <button class="secondary-btn" id="bgmTokenSaveBtn">保存</button>
+              <button class="ghost-btn" id="bgmTokenVerifyBtn">验证</button>
+            </div>
+            <p class="hint" id="bgmTokenHint">留空并保存即清除令牌。</p>
+          </details>
+        </div>
+
+
+      </div>
+
+      <div class="settings-view" data-settings-view="settings-about" style="display:none">
+        <div class="panel settings-panel about-panel">
+          <div class="about-row">
+            <span class="about-k">版本号</span>
+            <span class="about-v" id="aboutVersion">5.1</span>
+          </div>
+          <div class="about-row">
+            <span class="about-k">作者</span>
+            <span class="about-v">B站朝日骑士团 和小丛雨</span>
+          </div>
+          <div class="about-row">
+            <span class="about-k">内核</span>
+            <span class="about-v" id="aboutWv">检测中…</span>
+          </div>
+          <div class="about-row">
+            <span class="about-k">隐私</span>
+            <span class="about-v">所有用户数据均保存在本地目录，不联网上传</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 添加游戏弹窗 -->
+<div class="modal-mask" id="addModal" style="display:none">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>添加游戏</h2>
+      <button class="close-btn" data-close="addModal">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>游戏名称</label>
+        <input type="text" id="gName" placeholder="留空则使用文件名">
+      </div>
+      <div class="form-row">
+        <label>游戏程序 (exe)</label>
+        <div class="input-group">
+          <input type="text" id="gExe" placeholder="选择游戏的可执行文件">
+          <button class="secondary-btn" id="pickExeBtn">浏览…</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>启动参数（可选）</label>
+        <input type="text" id="gArgs" placeholder="例如 -windowed">
+      </div>
+      <div class="form-row">
+        <label>启动方式</label>
+        <div class="launch-opts">
+          <label class="check-row"><input type="checkbox" id="gRunAdmin"><span>以管理员身份运行</span></label>
+          <label class="check-row"><input type="checkbox" id="gRunJp"><span>以日语环境运行（Locale Emulator 自动转区）</span></label>
+          <p class="hint le-hint" id="gLeHint">正在检测 Locale Emulator…</p>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>存档位置（可选）</label>
+        <div class="input-group">
+          <input type="text" id="gSavePath" placeholder="选择游戏的存档文件夹">
+          <button class="secondary-btn" id="pickSaveBtn">浏览…</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>所属分组</label>
+        <select id="gGroup" class="form-select"></select>
+      </div>
+      <div class="form-row">
+        <label>标签（可多选；标签的新建 / 重命名 / 删除在「编辑游戏」里管理）</label>
+        <div class="tag-picker" id="gTagPicker"></div>
+      </div>
+      <div class="form-row">
+        <label>游戏封面（可选，右侧为预览）</label>
+        <div class="cover-pick">
+          <div class="cover-preview" id="coverPreview"><span>无封面</span></div>
+          <div class="cover-pick-actions">
+            <button class="secondary-btn" id="pickCoverBtn">选择图片</button>
+            <p class="hint">支持 PNG / JPG / WEBP / GIF，保存到 exe 同目录</p>
+            <p class="cover-file" id="coverFileName">未选择图片</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost-btn" data-close="addModal">取消</button>
+      <button class="primary-btn" id="saveGameBtn">添加到库</button>
+    </div>
+  </div>
+</div>
+
+<!-- 编辑弹窗 -->
+<div class="modal-mask" id="editModal" style="display:none">
+  <div class="modal">
+    <div class="modal-head"><h2>编辑游戏</h2><button class="close-btn" data-close="editModal">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="eId">
+      <div class="form-row"><label>原本名称</label><input type="text" id="eNameOrig" placeholder="日文 / 英文原名（优先取自 Bangumi 条目名）"></div>
+      <div class="form-row"><label>中文名称</label><input type="text" id="eName" placeholder="中文译名，卡片下方的小字"></div>
+      <div class="form-row"><label>游戏程序 (exe)</label><div class="input-group"><input type="text" id="eExe"><button class="secondary-btn" id="pickExeBtn2">浏览…</button></div>
+        <p class="exe-tool-warn" id="eExeWarn" style="display:none"></p>
+      </div>
+      <div class="form-row"><label>启动参数</label><input type="text" id="eArgs"></div>
+      <div class="form-row">
+        <label>启动方式</label>
+        <div class="launch-opts">
+          <label class="check-row"><input type="checkbox" id="eRunAdmin"><span>以管理员身份运行</span></label>
+          <label class="check-row"><input type="checkbox" id="eRunJp"><span>以日语环境运行（Locale Emulator 自动转区）</span></label>
+          <p class="hint le-hint" id="eLeHint">正在检测 Locale Emulator…</p>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>存档位置</label>
+        <div class="input-group"><input type="text" id="eSavePath" placeholder="选择游戏的存档文件夹"><button class="secondary-btn" id="pickSaveBtn2">浏览…</button></div>
+      </div>
+      <div class="form-row"><label>所属分组</label><select id="eGroup" class="form-select"></select></div>
+      <div class="form-row">
+        <label>标签（可多选）</label>
+        <div class="tag-picker" id="eTagPicker"></div>
+        <button class="ghost-btn" id="eManageTagsBtn" style="margin-top:10px">标签管理（新建 / 重命名 / 删除）</button>
+      </div>
+      <div class="form-row">
+        <label>游戏简介</label>
+        <textarea id="eSummary" class="form-textarea" rows="4" placeholder="可手动填写或修改游戏简介（联网补全时也会自动写入）"></textarea>
+      </div>
+      <div class="form-row">
+        <label>游戏封面（右侧为当前预览）</label>
+        <div class="cover-pick">
+          <div class="cover-preview" id="eCoverPreview"><span>无封面</span></div>
+          <div class="cover-pick-actions">
+            <button class="secondary-btn" id="pickCoverBtn2">更换封面</button>
+            <p class="hint">支持 PNG / JPG / WEBP / GIF，保存到 exe 同目录；选择后立即预览，点「保存修改」才生效</p>
+            <p class="cover-file" id="eCoverFileName">当前封面</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="ghost-btn" data-close="editModal">取消</button><button class="primary-btn" id="saveEditBtn">保存修改</button></div>
+  </div>
+</div>
+
+<!-- v2.9 游戏详情弹窗 -->
+<div class="modal-mask detail-mask" id="detailModal" style="display:none">
+  <div class="modal game-detail" id="detailCard">
+    <button class="close-btn detail-close" type="button" data-close="detailModal">×</button>
+    <div class="gd-left">
+      <div class="gd-cover" id="gdCover"></div>
+      <div class="gd-name">
+        <h2 id="gdName"></h2>
+        <p id="gdNameSub"></p>
+      </div>
+      <div class="gd-score" id="gdScore"><span class="gd-score-k">评分</span><span class="gd-score-v" id="gdScoreV">暂无</span></div>
+      <div class="gd-dev" id="gdDev"><span class="gd-dev-k">开发商</span><span class="gd-dev-v">未知</span></div>
+    </div>
+    <div class="gd-right">
+      <section class="gd-section gd-desc-box">
+        <div class="gd-sec-head"><h3>游戏简介</h3></div>
+        <div class="gd-desc" id="gdDesc"></div>
+      </section>
+      <section class="gd-section gd-review-box">
+        <h3>评价</h3>
+        <div class="gd-review" id="gdReview"></div>
+      </section>
+      <section class="gd-section gd-tags-box">
+        <h3>游戏标签</h3>
+        <div class="gd-tags" id="gdTags"></div>
+      </section>
+      <div class="gd-actions">
+        <button class="gd-btn primary" type="button" data-detail-act="play" id="gdPlayBtn">启动</button>
+        <button class="gd-btn" type="button" data-detail-act="review">评价</button>
+        <button class="gd-btn" type="button" data-detail-act="save" id="gdSaveBtn" title="存档目录、备份列表、自动备份都在这里">存档</button>
+        <button class="gd-btn" type="button" data-detail-act="edit">编辑</button>
+        <button class="gd-btn" type="button" data-detail-act="sync" id="gdSyncBtn" title="更新联网资料（原名 / 译名 / 评分 / 简介 / 开发商 / 封面）并同步 Bangumi 账户数据">同步</button>
+        <button class="gd-btn danger" type="button" data-detail-act="del">删除</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- v1.4.0 存档备份管理 -->
+<div class="modal-mask" id="saveModal" style="display:none">
+  <div class="modal modal-md">
+    <div class="modal-head"><h2>存档备份 · <span id="saveModalGame"></span></h2><button class="close-btn" data-close="saveModal">×</button></div>
+    <div class="modal-body">
+      <div class="save-toolbar">
+        <button class="primary-btn" id="saveNowBtn">立即备份</button>
+        <button class="ghost-btn" id="saveOpenDirBtn" title="在资源管理器里打开这款游戏的存档目录">打开存档目录</button>
+        <label class="toggle-inline"><input type="checkbox" id="autoBackupChk"> 游戏退出时自动备份</label>
+        <label class="save-cap">保留 <input type="number" id="maxSaveBackups" min="1" max="100" value="10"> 份</label>
+      </div>
+      <div class="save-scan-row">
+        <span class="hint" style="margin:0" id="savePathNow">存档目录：未设置</span>
+        <button class="ghost-btn" id="saveScanBtn" title="自动在游戏目录 / Saved Games / AppData 里找存档夹">自动扫描存档目录</button>
+      </div>
+      <div id="saveScanList" class="save-list" style="max-height:200px;display:none"></div>
+      <p class="hint">恢复前会检查文件时间，比备份新的存档不会被覆盖。</p>
+      <div id="saveList" class="save-list"></div>
+    </div>
+    <div class="modal-foot"><button class="ghost-btn" data-close="saveModal">关闭</button></div>
+  </div>
+</div>
+
+<!-- v2.9 分组文件夹编辑 -->
+<div class="modal-mask" id="groupEditModal" style="display:none">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2>编辑文件夹</h2><button class="close-btn" data-close="groupEditModal">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="gEditId">
+      <div class="form-row">
+        <label>文件夹名称</label>
+        <input type="text" id="gEditName" placeholder="给文件夹起个名字" maxlength="20">
+      </div>
+      <div class="form-row">
+        <label>文件夹大小</label>
+        <div class="folder-size-row" id="gEditSizeRow">
+          <button type="button" class="folder-size-btn" data-gsize="small">小</button>
+          <button type="button" class="folder-size-btn active" data-gsize="medium">中</button>
+          <button type="button" class="folder-size-btn" data-gsize="large">大</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>文件夹封面（可选）</label>
+        <div class="cover-pick">
+          <div class="cover-preview folder-cover-preview" id="gEditCover"><span>使用组内游戏封面</span></div>
+          <div class="cover-pick-actions">
+            <button class="secondary-btn" id="pickGroupCoverBtn">选择图片</button>
+            <button class="ghost-btn" id="clearGroupCoverBtn">恢复默认</button>
+            <p class="hint">默认取组内第一款有封面的游戏</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="danger-btn" id="deleteGroupEditBtn" style="margin-right:auto">删除文件夹</button>
+      <button class="ghost-btn" data-close="groupEditModal">取消</button>
+      <button class="primary-btn" id="saveGroupEditBtn">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 分组命名弹窗（新建/重命名共用） -->
+<div class="modal-mask" id="groupModal" style="display:none">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2 id="groupModalTitle">新建文件夹</h2><button class="close-btn" data-close="groupModal">×</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>文件夹名称</label>
+        <input type="text" id="groupNameInput" placeholder="给文件夹起个名字" maxlength="20">
+      </div>
+    </div>
+    <div class="modal-foot"><button class="ghost-btn" data-close="groupModal">取消</button><button class="primary-btn" id="saveGroupBtn">确定</button></div>
+  </div>
+</div>
+
+<!-- v1.9.9 筛选弹窗：搜索 + 分组 + 标签双重筛选（与左侧快捷筛选互斥） -->
+<div class="modal-mask" id="filterModal" style="display:none">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2>筛选游戏</h2><button class="close-btn" data-close="filterModal">×</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>搜索游戏</label>
+        <input type="text" id="filterSearchInput" placeholder="输入游戏名称…">
+      </div>
+      <div class="form-row">
+        <label>分组</label>
+        <select class="form-select" id="filterGroupSelect"></select>
+      </div>
+      <div class="form-row">
+        <label>标签</label>
+        <select class="form-select" id="filterTagSelect"></select>
+      </div>
+      <div class="form-row">
+        <label>游玩状态</label>
+        <select class="form-select" id="filterStatusSelect"></select>
+      </div>
+      <p class="hint">分组、标签与游玩状态可同时选择，结果取三者交集；此处的组合筛选与左侧统计栏的快捷筛选互不叠加。</p>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost-btn" id="filterResetBtn">重置</button>
+      <button class="primary-btn" id="filterApplyBtn">应用筛选</button>
+    </div>
+  </div>
+</div>
+
+<!-- 标签管理弹窗 -->
+<div class="modal-mask" id="tagModal" style="display:none">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2>标签管理</h2><button class="close-btn" data-close="tagModal">×</button></div>
+    <div class="modal-body">
+      <div class="input-group" style="margin-bottom:14px">
+        <input type="text" class="tag-input" id="newTagName" placeholder="新标签名称" maxlength="16">
+        <button class="secondary-btn" id="addTagBtn">添加</button>
+      </div>
+      <div id="tagManageList" class="tag-manage-list"></div>
+    </div>
+    <div class="modal-foot"><button class="primary-btn" id="tagModalDone">完成</button></div>
+  </div>
+</div>
+
+<!-- 评分评论弹窗 -->
+<div class="modal-mask" id="reviewModal" style="display:none">
+  <div class="modal">
+    <div class="modal-head"><h2 id="reviewTitle">游戏评价</h2><button class="close-btn" data-close="reviewModal">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="reviewGid">
+      <div class="form-row">
+        <label>Bangumi 评分</label>
+        <div class="bgm-rating-line">
+          <span class="bgm-score" id="bgmScoreValue">—</span>
+          <span class="hint-inline" id="bgmScoreHint">来自 Bangumi 社区评分，可用「自动化管理 → 自动添加游戏资料」获取</span>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>我的评分（0-10，保留一位小数；留空为未评分）</label>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="number" id="ratingInput" class="rating-input" min="0" max="10" step="0.1" placeholder="—">
+          <span class="rating-scale">/ 10</span>
+          <span class="hint-inline">★ 越高越好</span>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>评论</label>
+        <textarea id="commentInput" class="comment-area" placeholder="写下你对这款游戏的评价、心得…"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost-btn" data-close="reviewModal">取消</button>
+      <button class="primary-btn" id="saveReviewBtn">保存评价</button>
+    </div>
+  </div>
+</div>
+
+<!-- 确认弹窗 -->
+<div class="modal-mask" id="confirmModal" style="display:none">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2 id="confirmTitle">确认操作</h2></div>
+    <div class="modal-body"><p id="confirmMsg" class="confirm-msg"></p></div>
+    <div class="modal-foot"><button class="ghost-btn" id="confirmCancel">取消</button><button class="danger-btn" id="confirmOk">确定</button></div>
+  </div>
+</div>
+
+<!-- 清除全部数据弹窗 -->
+<div class="modal-mask" id="resetDataModal" style="display:none">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2>清除全部数据</h2></div>
+    <div class="modal-body">
+      <p class="confirm-msg">此操作会永久清除游戏库、时长统计、评分评价、分组、主题与背景图、封面、LE 配置与开机自启等<strong>全部用户数据</strong>，且无法撤销。</p>
+      <p class="panel-desc" style="margin-top:10px">建议先在「数据库管理 → 导出数据库」备份一份。</p>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost-btn" id="resetDataCancel">取消</button>
+      <button class="danger-btn" id="resetDataConfirm">永久清除</button>
+    </div>
+  </div>
+</div>
+
+<!-- v1.7 一键导入游戏：扫描进度弹窗 -->
+<div class="modal-mask" id="scanModal" style="display:none">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2 id="scanTitle">一键导入游戏</h2>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-msg" id="scanStage">正在准备扫描…</p>
+      <div class="scan-progress-wrap"><div class="scan-progress" id="scanProgress"></div></div>
+      <div class="scan-pct" id="scanPct">0%</div>
+      <ul class="scan-log" id="scanLog"></ul>
+      <div class="scan-candidates" id="scanCandidates" style="display:none">
+        <div class="scan-cand-head">
+          <span id="scanCandCount">找到 0 款游戏</span>
+          <label class="check-row"><input type="checkbox" id="scanSelectAll" checked> 全选</label>
+        </div>
+        <div class="scan-cand-list" id="scanCandList"></div>
+      </div>
+      <div class="scan-custom" id="scanCustom" style="display:none">
+        <p class="panel-desc">下面平台没找到更多游戏？可额外指定一个文件夹继续扫描（会递归查找可执行文件并判断是否游戏）。</p>
+        <div class="skin-row">
+          <button class="secondary-btn" id="scanPickDirBtn">选择扫盘目录…</button>
+          <span class="hint-inline" id="scanCustomDir"></span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost-btn" id="scanCloseBtn" style="display:none">完成</button>
+      <button class="secondary-btn" id="scanCustomBtn" style="display:none">扫描自定义目录</button>
+      <button class="primary-btn" id="scanImportBtn" style="display:none">导入选中</button>
+      <button class="ghost-btn" id="scanCancelBtn">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- v1.9 删除游戏：选择删记录还是连文件一起删 -->
+<div class="modal-mask" id="deleteModal" style="display:none">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2 id="delTitle">删除游戏</h2></div>
+    <div class="modal-body">
+      <p class="confirm-msg" id="delMsg"></p>
+      <div class="del-path-box" id="delPaths"></div>
+      <label class="check-row" style="margin-top:12px">
+        <input type="checkbox" id="delFilesChk"><span>同时删除本地游戏文件夹</span>
+      </label>
+      <p class="del-warn" id="delWarn" style="display:none">
+        ⚠️ 将永久删除上述目录及其全部文件，无法恢复，请确认没有存档或仍在使用的数据。
+      </p>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost-btn" id="delCancelBtn">取消</button>
+      <button class="danger-btn" id="delOkBtn">仅删除记录</button>
+    </div>
+  </div>
+</div>
+
+<!-- v3.1 分组管理：一级 + 二级联动 -->
+<div class="modal-mask" id="bulkGroupModal" style="display:none">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2>分组管理</h2><button class="close-btn" data-close="bulkGroupModal">×</button></div>
+    <div class="modal-body">
+      <p class="panel-desc" id="bulkGroupHint"></p>
+      <div class="form-row">
+        <label>一级分组</label>
+        <select id="bulkGroupL1" class="form-select"></select>
+      </div>
+      <div class="form-row">
+        <label>二级分组</label>
+        <select id="bulkGroupL2" class="form-select"></select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost-btn" data-close="bulkGroupModal">取消</button>
+      <button class="primary-btn" id="bulkGroupOk">应用</button>
+    </div>
+  </div>
+</div>
+
+<!-- v3.1 标签管理：新建 / 选择 / 当前标签删除 / 三种模式 -->
+<div class="modal-mask" id="bulkTagModal" style="display:none">
+  <div class="modal modal-md">
+    <div class="modal-head"><h2>标签管理</h2><button class="close-btn" data-close="bulkTagModal">×</button></div>
+    <div class="modal-body">
+      <p class="panel-desc" id="bulkTagHint"></p>
+      <div class="bm-tagmodes" id="bulkTagModes">
+        <button type="button" class="bm-mode active" data-mode="add">添加</button>
+        <button type="button" class="bm-mode" data-mode="remove">删除</button>
+        <button type="button" class="bm-mode" data-mode="replace">替换</button>
+      </div>
+      <div class="form-row">
+        <label>新建标签</label>
+        <div class="input-group">
+          <input type="text" id="bulkNewTagInput" placeholder="输入新标签名，回车或点「新建」">
+          <button class="secondary-btn" type="button" id="bulkNewTagBtn">新建</button>
+        </div>
+      </div>
+      <p class="hint">从现有标签中选择：</p>
+      <div class="tag-picker" id="bulkTagPicker"></div>
+      <p class="hint" style="margin-top:14px">当前标签（点 × 可从这些游戏上移除）：</p>
+      <div class="cur-tags" id="bulkCurTags"><span class="cur-tags-empty">暂无标签</span></div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost-btn" data-close="bulkTagModal">取消</button>
+      <button class="primary-btn" id="bulkTagOk">应用</button>
+    </div>
+  </div>
+</div>
+
+<!-- v3.1 应用内确认弹窗（替代原生 confirm，跟随主题） -->
+<div class="modal-mask confirm-mask" id="appConfirmModal" style="display:none">
+  <div class="modal modal-sm confirm-modal">
+    <div class="modal-head"><h2 id="appConfirmTitle">确认</h2></div>
+    <div class="modal-body">
+      <p class="confirm-msg" id="appConfirmMsg"></p>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost-btn" id="appConfirmCancel">取消</button>
+      <button class="primary-btn" id="appConfirmOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- v3.15 单游戏 / 批量同步资料进度弹窗 -->
+<div class="modal-mask" id="syncModal" style="display:none">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2 id="syncTitle">分析资料</h2></div>
+    <div class="modal-body">
+      <p class="panel-desc" id="syncSubtitle">正在分析游戏资料与账户数据…</p>
+      <div class="sync-progress-row">
+        <div class="scan-progress-wrap" style="flex:1"><div class="scan-progress" id="syncProgress"></div></div>
+        <span class="sync-count" id="syncCount"></span>
+      </div>
+      <p class="hint" id="syncStage">准备中…</p>
+    </div>
+    <div class="modal-foot">
+      <button class="primary-btn" id="syncCloseBtn" style="display:none">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- v1.9 自动化管理 -->
+<div class="modal-mask" id="autoModal" style="display:none">
+  <div class="modal">
+    <div class="modal-head"><h2>自动化管理</h2></div>
+    <div class="modal-body">
+      <p class="panel-desc">使用本功能前，建议开启 VPN 并登录 Bangumi 账号，以获得最佳效果。</p>
+      <p class="bgm-login-hint" id="autoBgmLoginHint" style="display:none"></p>
+      <div class="auto-modes" id="autoModes">
+        <button class="auto-mode active" data-mode="meta">
+          <span class="am-title">添加游戏资料<span class="am-badge">第一步 · 必做</span></span>
+          <span class="am-desc">匹配正确的原名与中文译名，补全封面、评分、简介、开发商</span>
+        </button>
+        <button class="auto-mode" data-mode="tags">
+          <span class="am-title">添加标签</span>
+          <span class="am-desc">取该作品最热门的前10个标签及特殊标签</span>
+        </button>
+        <button class="auto-mode" data-mode="collections">
+          <span class="am-title">导入账户数据</span>
+          <span class="am-desc">导入个人账户上的游戏数据（评分 / 评价 / 标签 / 游玩状态）</span>
+        </button>
+        <button class="auto-mode" data-mode="nature">
+          <span class="am-title">按性质分组</span>
+          <span class="am-desc">galgame / 二次元手游 / 单机游戏 / 网络游戏</span>
+        </button>
+        <button class="auto-mode" data-mode="genre">
+          <span class="am-title">按题材分组</span>
+          <span class="am-desc">射击 / 动作 / 竞速 / 角色扮演 / 策略 / 经营模拟 / 音乐 / 文字冒险</span>
+        </button>
+      </div>
+      <p class="hint" id="autoLockHint" style="display:none"></p>
+      <div class="scan-progress-wrap" id="autoProgressWrap" style="display:none"><div class="scan-progress" id="autoProgress"></div></div>
+      <p class="hint" id="autoStage"></p>
+      <div class="auto-result" id="autoResult"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost-btn" id="autoCancelBtn">关闭</button>
+      <button class="danger-btn" id="autoStopBtn" style="display:none">停止分析</button>
+      <button class="primary-btn" id="autoStartBtn">开始分析</button>
+      <button class="primary-btn" id="autoApplyBtn" style="display:none">应用结果</button>
+    </div>
+  </div>
+</div>
+
+<!-- v1.4 分组右键菜单（v3.0：一级/二级分组均支持新建 + 自动分组） -->
+<div class="ctx-menu" id="groupCtxMenu" style="display:none">
+  <button class="ctx-menu-item" id="ctxCreateGroup">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    <span id="ctxCreateGroupLabel">新建分组</span>
+  </button>
+  <button class="ctx-menu-item" id="ctxAutoGroup">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/></svg>
+    <span id="ctxAutoGroupLabel">自动分组</span>
+  </button>
+  <button class="ctx-menu-item" id="ctxCollapseGroup" style="display:none" title="删除所含全部下级分组，游戏回到本分组">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h6"/><path d="M20 15l-3 3 3 3"/></svg>
+    <span id="ctxCollapseGroupLabel">撤销分组</span>
+  </button>
+  <button class="ctx-menu-item danger" id="ctxClearScope" style="display:none" title="只删除库内记录，不会删除本机游戏文件">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/><path d="M10 10v6M14 10v6"/></svg>
+    <span id="ctxClearScopeLabel">清空游戏</span>
+  </button>
+</div>
+
+<!-- v4.6：全屏模式 DOM（fsBar）已移除，源码见 _backup_bigscreen_v45 -->
+
+<div id="toast" class="toast" style="display:none"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

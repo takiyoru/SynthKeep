@@ -1,0 +1,478 @@
+{
+ "version": "2026.11",
+ "source": "builtin",
+ "updated": "2026-11-21",
+ "note": "离线兜底数据：分数取自 PassMark 官方公开跑分（CPU Mark / G3D Mark），仅供对照。可在「本机配置 → 更新数据库」一键获取全量最新型号。",
+ "cpu": [
+  {
+   "match": "ULTRA 9 285K",
+   "name": "Intel Core Ultra 9 285K",
+   "score": 67225.0,
+   "tier": "旗舰"
+  },
+  {
+   "match": "ULTRA 7 265K",
+   "name": "Intel Core Ultra 7 265KF",
+   "score": 58429.0,
+   "tier": "旗舰"
+  },
+  {
+   "match": "ULTRA 5 245K",
+   "name": "Intel Core Ultra 5 245KF",
+   "score": 43041.0,
+   "tier": "高端"
+  },
+  {
+   "match": "7950X3D",
+   "name": "AMD Ryzen 9 7950X3D",
+   "score": 62303.0,
+   "tier": "旗舰"
+  },
+  {
+   "match": "7800X3D",
+   "name": "AMD Ryzen 7 7800X3D",
+   "score": 34280.0,
+   "tier": "性能"
+  },
+  {
+   "match": "5800X3D",
+   "name": "AMD Ryzen 7 5800X3D",
+   "score": 28291.0,
+   "tier": "性能"
+  },
+  {
+   "match": "14900K",
+   "name": "Intel Core i9-14900KS",
+   "score": 59795.0,
+   "tier": "旗舰"
+  },
+  {
+   "match": "14700K",
+   "name": "Intel Core i7-14700KF",
+   "score": 51888.0,
+   "tier": "高端"
+  },
+  {
+   "match": "14600K",
+   "name": "Intel Core i5-14600KF",
+   "score": 38213.0,
+   "tier": "性能"
+  },
+  {
+   "match": "13900K",
+   "name": "Intel Core i9-13900KS",
+   "score": 60362.0,
+   "tier": "旗舰"
+  },
+  {
+   "match": "13700K",
+   "name": "Intel Core i7-13700KF",
+   "score": 45485.0,
+   "tier": "高端"
+  },
+  {
+   "match": "13600K",
+   "name": "Intel Core i5-13600KF",
+   "score": 37290.0,
+   "tier": "性能"
+  },
+  {
+   "match": "12700K",
+   "name": "Intel Core i7-12700KF",
+   "score": 33873.0,
+   "tier": "性能"
+  },
+  {
+   "match": "10700K",
+   "name": "Intel Core i7-10700KF @ 3.80GHz",
+   "score": 18260.0,
+   "tier": "入门"
+  },
+  {
+   "match": "9950X",
+   "name": "AMD Ryzen 9 9950X3D2",
+   "score": 72099.0,
+   "tier": "旗舰"
+  },
+  {
+   "match": "9900X",
+   "name": "AMD Ryzen 9 9900X3D",
+   "score": 56036.0,
+   "tier": "旗舰"
+  },
+  {
+   "match": "9700X",
+   "name": "AMD Ryzen 7 9700X",
+   "score": 36912.0,
+   "tier": "性能"
+  },
+  {
+   "match": "9600X",
+   "name": "AMD Ryzen 5 9600X",
+   "score": 30004.0,
+   "tier": "性能"
+  },
+  {
+   "match": "7950X",
+   "name": "AMD Ryzen 9 7950X3D",
+   "score": 62303.0,
+   "tier": "旗舰"
+  },
+  {
+   "match": "7900X",
+   "name": "AMD Ryzen 9 7900X3D",
+   "score": 50197.0,
+   "tier": "高端"
+  },
+  {
+   "match": "7700X",
+   "name": "AMD Ryzen 7 7700X3D",
+   "score": 32742.0,
+   "tier": "性能"
+  },
+  {
+   "match": "7600X",
+   "name": "AMD Ryzen 5 7600X3D",
+   "score": 25845.0,
+   "tier": "入门"
+  },
+  {
+   "match": "7500F",
+   "name": "AMD Ryzen 5 7500F",
+   "score": 26487.0,
+   "tier": "入门"
+  },
+  {
+   "match": "5700X",
+   "name": "AMD Ryzen 7 5700X3D",
+   "score": 26307.0,
+   "tier": "入门"
+  },
+  {
+   "match": "5600X",
+   "name": "AMD Ryzen 5 5600XT",
+   "score": 22257.0,
+   "tier": "入门"
+  },
+  {
+   "match": "5600G",
+   "name": "AMD Ryzen 5 5600GT",
+   "score": 20075.0,
+   "tier": "入门"
+  },
+  {
+   "match": "13400",
+   "name": "Intel Core i5-13400TEF",
+   "score": 24461.0,
+   "tier": "入门"
+  },
+  {
+   "match": "12400",
+   "name": "Intel Core i5-12400F",
+   "score": 19680.0,
+   "tier": "入门"
+  },
+  {
+   "match": "12100",
+   "name": "AMD E1-2100 APU",
+   "score": 406.0,
+   "tier": "办公"
+  },
+  {
+   "match": "9900K",
+   "name": "Intel Core i9-9900KS @ 4.00GHz",
+   "score": 19345.0,
+   "tier": "入门"
+  },
+  {
+   "match": "8700K",
+   "name": "Intel Core i7-8700K @ 3.70GHz",
+   "score": 13553.0,
+   "tier": "办公"
+  },
+  {
+   "match": "7700K",
+   "name": "AMD A10-7700K APU",
+   "score": 3194.0,
+   "tier": "办公"
+  },
+  {
+   "match": "J4125",
+   "name": "Intel Celeron J4125 @ 2.00GHz",
+   "score": 2928.0,
+   "tier": "办公"
+  },
+  {
+   "match": "3600",
+   "name": "VIA Nano L3600@2000MHz",
+   "score": 436.0,
+   "tier": "办公"
+  },
+  {
+   "match": "2700",
+   "name": "Intel Core i7-12700TE",
+   "score": 18469.0,
+   "tier": "入门"
+  },
+  {
+   "match": "8400",
+   "name": "AMD Ryzen 5 8400F",
+   "score": 24353.0,
+   "tier": "入门"
+  },
+  {
+   "match": "N100",
+   "name": "Intel N100",
+   "score": 5304.0,
+   "tier": "办公"
+  }
+ ],
+ "gpu": [
+  {
+   "match": "RTX 5070 TI",
+   "name": "GeForce RTX 5070 Ti",
+   "score": 32332.0,
+   "tier": "旗舰"
+  },
+  {
+   "match": "RTX 4070 TI",
+   "name": "GeForce RTX 4070 Ti",
+   "score": 31513.0,
+   "tier": "高端"
+  },
+  {
+   "match": "RTX 4060 TI",
+   "name": "GeForce RTX 4060 Ti",
+   "score": 22598.0,
+   "tier": "性能"
+  },
+  {
+   "match": "RTX 3060 TI",
+   "name": "GeForce RTX 3060 Ti",
+   "score": 20206.0,
+   "tier": "性能"
+  },
+  {
+   "match": "RTX 2080 TI",
+   "name": "GeForce RTX 2080 Ti",
+   "score": 21396.0,
+   "tier": "性能"
+  },
+  {
+   "match": "GTX 1660 TI",
+   "name": "GeForce GTX 1660 Ti",
+   "score": 12540.0,
+   "tier": "入门"
+  },
+  {
+   "match": "GTX 1080 TI",
+   "name": "GeForce GTX 1080 Ti",
+   "score": 18598.0,
+   "tier": "性能"
+  },
+  {
+   "match": "GTX 1050 TI",
+   "name": "GeForce GTX 1050 Ti",
+   "score": 6369.0,
+   "tier": "办公"
+  },
+  {
+   "match": "RX 7900 XTX",
+   "name": "Radeon RX 7900 XTX",
+   "score": 31469.0,
+   "tier": "高端"
+  },
+  {
+   "match": "RADEON 780M",
+   "name": "Radeon 780M",
+   "score": 6714.0,
+   "tier": "办公"
+  },
+  {
+   "match": "RX 7900 XT",
+   "name": "Radeon RX 7900 XTX",
+   "score": 31469.0,
+   "tier": "高端"
+  },
+  {
+   "match": "RX 7800 XT",
+   "name": "Radeon RX 7800 XT",
+   "score": 24482.0,
+   "tier": "高端"
+  },
+  {
+   "match": "RX 7700 XT",
+   "name": "Radeon RX 7700 XT",
+   "score": 22795.0,
+   "tier": "性能"
+  },
+  {
+   "match": "RX 6800 XT",
+   "name": "Radeon RX 6800 XT",
+   "score": 25118.0,
+   "tier": "高端"
+  },
+  {
+   "match": "RX 6700 XT",
+   "name": "Radeon RX 6700 XT",
+   "score": 19712.0,
+   "tier": "性能"
+  },
+  {
+   "match": "RTX 5090",
+   "name": "GeForce RTX 5090 D v2",
+   "score": 35553.0,
+   "tier": "旗舰"
+  },
+  {
+   "match": "RTX 5080",
+   "name": "GeForce RTX 5080",
+   "score": 35649.0,
+   "tier": "旗舰"
+  },
+  {
+   "match": "RTX 5070",
+   "name": "GeForce RTX 5070",
+   "score": 28681.0,
+   "tier": "高端"
+  },
+  {
+   "match": "RTX 5060",
+   "name": "GeForce RTX 5060",
+   "score": 20580.0,
+   "tier": "性能"
+  },
+  {
+   "match": "RTX 4090",
+   "name": "GeForce RTX 4090 D",
+   "score": 30848.0,
+   "tier": "高端"
+  },
+  {
+   "match": "RTX 4080",
+   "name": "GeForce RTX 4080",
+   "score": 34440.0,
+   "tier": "旗舰"
+  },
+  {
+   "match": "RTX 4070",
+   "name": "GeForce RTX 4070",
+   "score": 26851.0,
+   "tier": "高端"
+  },
+  {
+   "match": "RTX 4060",
+   "name": "GeForce RTX 4060",
+   "score": 19478.0,
+   "tier": "性能"
+  },
+  {
+   "match": "RTX 3090",
+   "name": "GeForce RTX 3090",
+   "score": 26456.0,
+   "tier": "高端"
+  },
+  {
+   "match": "RTX 3080",
+   "name": "GeForce RTX 3080",
+   "score": 24967.0,
+   "tier": "高端"
+  },
+  {
+   "match": "RTX 3070",
+   "name": "GeForce RTX 3070",
+   "score": 22059.0,
+   "tier": "性能"
+  },
+  {
+   "match": "RTX 3060",
+   "name": "GeForce RTX 3060",
+   "score": 16877.0,
+   "tier": "性能"
+  },
+  {
+   "match": "RTX 2070",
+   "name": "GeForce RTX 2070",
+   "score": 16056.0,
+   "tier": "性能"
+  },
+  {
+   "match": "RTX 2060",
+   "name": "GeForce RTX 2060",
+   "score": 14068.0,
+   "tier": "入门"
+  },
+  {
+   "match": "GTX 1660",
+   "name": "GeForce GTX 1660",
+   "score": 11612.0,
+   "tier": "入门"
+  },
+  {
+   "match": "GTX 1650",
+   "name": "GeForce GTX 1650",
+   "score": 7861.0,
+   "tier": "办公"
+  },
+  {
+   "match": "GTX 1070",
+   "name": "GeForce GTX 1070",
+   "score": 13510.0,
+   "tier": "入门"
+  },
+  {
+   "match": "GTX 1060",
+   "name": "GeForce GTX 1060",
+   "score": 10010.0,
+   "tier": "入门"
+  },
+  {
+   "match": "ARC B580",
+   "name": "Intel Arc B580",
+   "score": 16098.0,
+   "tier": "性能"
+  },
+  {
+   "match": "ARC A770",
+   "name": "Intel Arc A770M",
+   "score": 11932.0,
+   "tier": "入门"
+  },
+  {
+   "match": "RX 7600",
+   "name": "Radeon RX 7600S",
+   "score": 15642.0,
+   "tier": "入门"
+  },
+  {
+   "match": "RX 6600",
+   "name": "Radeon RX 6600S",
+   "score": 13569.0,
+   "tier": "入门"
+  },
+  {
+   "match": "IRIS XE",
+   "name": "Intel Iris Xe",
+   "score": 2585.0,
+   "tier": "办公"
+  },
+  {
+   "match": "UHD 770",
+   "name": "Intel UHD 770",
+   "score": 1759.0,
+   "tier": "办公"
+  },
+  {
+   "match": "UHD 630",
+   "name": "Intel UHD 630",
+   "score": 769.0,
+   "tier": "办公"
+  },
+  {
+   "match": "RX 580",
+   "name": "Radeon RX 580X",
+   "score": 7427.0,
+   "tier": "办公"
+  }
+ ]
+}

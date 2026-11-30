@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>SynthKeep 使用说明</title>
+<style>
+  @page { size: A4; margin: 17mm 16mm 16mm 16mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+    color: #22262b; font-size: 10.5pt; line-height: 1.72;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .gold { color: #9d7220; }
+  h1, h2, h3, h4 { margin: 0; font-weight: 700; }
+  h2 {
+    font-size: 16pt; color: #1c1f23; margin: 0 0 3mm; line-height: 1.3;
+  }
+  h2 .bar {
+    display: inline-block; width: 4px; height: 13pt; background: #b8892f;
+    margin-right: 3.5mm; vertical-align: -1px;
+  }
+  h2 .num { color: #b8892f; font-size: 12pt; margin-right: 2mm; letter-spacing: .5px; }
+  h3 {
+    font-size: 11.5pt; color: #7c5c1c; margin: 5.5mm 0 1.8mm;
+    display: flex; align-items: center; gap: 2mm;
+  }
+  h3::before { content: ""; width: 4px; height: 4px; background: #c9a227; transform: rotate(45deg); }
+  p { margin: 0 0 2.2mm; }
+  ul { margin: 0 0 2.5mm; padding-left: 5mm; }
+  li { margin-bottom: 1.6mm; }
+  li b, p b { color: #1a1d21; }
+  .lead { color: #56606c; }
+  .muted { color: #6f7783; font-size: 9.5pt; }
+  .sec { margin-bottom: 7mm; }
+  h2 { page-break-after: avoid; }
+  h3 { page-break-after: avoid; }
+  li { page-break-inside: avoid; }
+
+  /* 封面 */
+  .cover { height: 245mm; display: flex; flex-direction: column; page-break-after: always; }
+  .cover .top { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-top: 10mm; }
+  .cover .brand { font-size: 30pt; letter-spacing: 2px; color: #1c1f23; font-weight: 700; }
+  .cover .brand span { color: #b8892f; }
+  .cover .rule { width: 26mm; height: 3px; background: #b8892f; margin: 6mm 0 5mm; }
+  .cover .sub { font-size: 13pt; color: #4d5560; letter-spacing: 1px; }
+  .cover .tag { margin-top: 8mm; font-size: 11pt; color: #6f7783; max-width: 120mm; line-height: 1.9; }
+  .cover .meta { margin-top: 26mm; font-size: 9.5pt; color: #8a919b; line-height: 2; }
+  .cover .meta b { color: #4d5560; font-weight: 600; }
+  .toc { border-top: 1px solid #e6e0d3; padding-top: 5mm; }
+  .toc .t { font-size: 10pt; color: #9d7220; letter-spacing: 2px; margin-bottom: 3mm; font-weight: 700; }
+  .toc ol { margin: 0; padding-left: 6mm; columns: 2; column-gap: 12mm; font-size: 9.8pt; color: #3a4149; }
+  .toc li { margin-bottom: 1.4mm; }
+
+  /* 卡片 */
+  .cards { display: flex; gap: 3mm; flex-wrap: wrap; margin: 1mm 0 3mm; }
+  .card {
+    flex: 1 1 46%; border: 1px solid #e8e2d6; border-radius: 2mm; padding: 3mm 3.5mm;
+    background: #fdfcf9; page-break-inside: avoid;
+  }
+  .card .ct { font-weight: 700; color: #7c5c1c; font-size: 10pt; margin-bottom: 1mm; }
+  .card .cd { font-size: 9.3pt; color: #4d5560; line-height: 1.65; }
+
+  .tip {
+    border-left: 3px solid #b8892f; background: #fbf7ee; padding: 2.5mm 3.5mm;
+    font-size: 9.5pt; color: #4d5560; margin: 2.5mm 0 3mm; page-break-inside: avoid;
+  }
+  .tip b { color: #7c5c1c; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 1mm 0 3mm; page-break-inside: avoid; }
+  th, td { text-align: left; padding: 2mm 2.5mm; border-bottom: 1px solid #ece7db; vertical-align: top; }
+  th { color: #7c5c1c; font-weight: 700; background: #faf7f0; border-bottom: 1px solid #e3dcc9; }
+  td:first-child { color: #22262b; font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+
+  .kv { font-size: 9.5pt; color: #4d5560; }
+  .kv b { color: #22262b; }
+  .footer-note { margin-top: 5mm; padding-top: 3mm; border-top: 1px solid #eee9dd; font-size: 8.8pt; color: #949ba5; }
+</style>
+</head>
+<body>
+
+<!-- ============ 封面 ============ -->
+<div class="cover">
+  <div class="top">
+    <div class="brand">Synth<span>Keep</span></div>
+    <div class="rule"></div>
+    <div class="sub">本地游戏库 · 使用说明</div>
+    <div class="tag">把散落在各个平台、各个硬盘里的游戏收进一处：<br>统一封面、统一分类、统一计时，想让谁先出现就谁先出现。</div>
+    <div class="meta">
+      <b>版本</b>　5.1<br>
+      <b>适用系统</b>　64 位 Windows 10 / 11<br>
+      <b>作者</b>　B 站 · 朝日骑士团
+    </div>
+  </div>
+  <div class="toc">
+    <div class="t">目 录</div>
+    <ol>
+      <li>第一次打开</li>
+      <li>把游戏收进来</li>
+      <li>整理与查找</li>
+      <li>启动与计时</li>
+      <li>统计</li>
+      <li>本机配置</li>
+      <li>外观与背景音乐</li>
+      <li>设置与数据</li>
+      <li>常见问题</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ============ 1 ============ -->
+<section class="sec">
+  <h2><i class="bar"></i><span class="num">01</span>第一次打开</h2>
+  <p>双击 <b>SynthKeep.exe</b> 就能用，不需要安装，也不需要注册账号。所有资料都存在程序旁边，不会上传到任何地方。</p>
+
+  <h3>启动时会遇到的两个提示</h3>
+  <ul>
+    <li><b>「Windows 已保护你的电脑」</b>：点「更多信息」→「仍要运行」。这是没有购买签名证书的个人软件都会出现的提示。</li>
+    <li><b>用户账户控制（UAC）</b>：点「是」。程序需要这一下权限，才能读取游戏占用空间、写入开机启动等。</li>
+  </ul>
+
+  <h3>同时只会开一个窗口</h3>
+  <p>如果 SynthKeep 已经在后台运行，再双击图标会提示「已在运行」并自动退出。点任务栏或托盘里的图标就能把它叫回来，不会出现两个窗口各记一份时长的情况。</p>
+
+  <h3>关掉窗口不等于退出</h3>
+  <p>点右上角的 × 只是把窗口<b>收进系统托盘</b>，计时继续，游戏照常记录。<b>双击托盘图标</b>可以恢复窗口；右键托盘图标有「显示主界面 / 设置 / 退出程序」三项，只有点「退出程序」才真正结束。</p>
+
+  <div class="tip"><b>建议第一步：</b>先用「一键导入游戏」把电脑里已有的游戏扫进来，再考虑手动补充。绝大多数人扫完就不需要一条一条加了。</div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section>
+  <h2><i class="bar"></i><span class="num">02</span>把游戏收进来</h2>
+
+  <h3>一键导入游戏</h3>
+  <p>工具栏第二个按钮。程序会自动找出本机的游戏平台，把装过的游戏列出来，你勾选后点「导入选中」即可，已导入过的会自动跳过。</p>
+  <div class="cards">
+    <div class="card"><div class="ct">支持的平台</div><div class="cd">Steam、WeGame、Epic、Ubisoft Connect、EA，以及主流二次元手游的 PC 启动器。</div></div>
+    <div class="card"><div class="ct">装在别的盘也能找到</div><div class="cd">Steam 库分散在 D 盘、F 盘、移动硬盘都一样能识别，不需要手动指路。</div></div>
+    <div class="card"><div class="ct">只认游戏本体</div><div class="cd">自动跳过启动器、运行库、卸载程序、补丁、壁纸与工具类软件，不会把「Wallpaper Engine」这类程序当成游戏收进来。</div></div>
+    <div class="card"><div class="ct">深层目录也能挑对</div><div class="cd">像「游戏\bin\x64\游戏.exe」这种结构，会自己找到真正该启动的那个程序。</div></div>
+  </div>
+
+  <h3>手动添加游戏</h3>
+  <p>工具栏第一个按钮。选一个 .exe，然后按需填写：游戏名、封面（选图后右侧立即预览）、存档文件夹、所属文件夹、标签、是否以管理员身份运行、是否以日语环境运行。封面支持 PNG / JPG / WEBP / GIF。</p>
+
+  <h3>扫描自己的文件夹</h3>
+  <p>游戏没有装在平台上，而是自己放在某个硬盘目录里，可以直接把那个目录加进来扫。每个子文件夹只会挑出一个最像游戏本体的程序，不会把 <span class="muted">config、uninst、vcredist</span> 这类附带程序当成游戏。</p>
+
+  <h3>自动补齐资料</h3>
+  <p>工具栏「自动化管理」→ 选模式 → 开始分析 → 预览结果 → 应用。程序会联网替你把这四件事做完：</p>
+  <table>
+    <tr><th style="width:26%">补齐什么</th><th>补完之后能干什么</th></tr>
+    <tr><td>封面与原名</td><td>卡片不再是空白灰块；日文 / 英文原名一并保存，方便对照与搜索。</td></tr>
+    <tr><td>简介与开发商</td><td>详情页能看到这部作品讲什么、是哪家做的；也能按开发商自动分文件夹。</td></tr>
+    <tr><td>社区评分</td><td>和你的个人评分并排显示，方便判断「大家都说好」还是「只有我喜欢」。</td></tr>
+    <tr><td>标签</td><td>统一成中文标签，并自动归入对应题材，标签统计栏也随之可用。</td></tr>
+  </table>
+  <p class="kv">分析结果会先给你看一遍，每一条都能取消勾选；不想应用的就不应用。已经有封面的游戏不会被覆盖。找不到资料的会被标成「资料不足」并跳过，不会硬塞进某个分类。</p>
+
+  <h3>自动分类</h3>
+  <p>导入或分析时会自动判断两款信息，之后可以随时在文件夹里调整：</p>
+  <ul>
+    <li><b>属于哪一类玩法</b>：galgame、二次元手游、单机游戏、网络游戏。装在 Steam / Epic / Ubisoft / EA / WeGame 里的统一算单机游戏；程序内置了一份二次元手游资料，离线也能认出来。</li>
+    <li><b>属于哪种题材</b>：射击、动作、竞速、角色扮演、策略、经营模拟、音乐、文字冒险。galgame 默认归到文字冒险，只有当它真的有战棋、养成、射击等玩法时才改判。</li>
+  </ul>
+</section>
+
+<!-- ============ 3 ============ -->
+<section>
+  <h2><i class="bar"></i><span class="num">03</span>整理与查找</h2>
+
+  <h3>文件夹（最多三级）</h3>
+  <p>「新建文件夹」可以在「全部游戏」里建一级文件夹，在一级里建二级，在二级里建三级，层级会同步显示在左侧。<b>没有归进任何文件夹的游戏就直接待在「全部游戏」里</b>，不会多出一个「未分组」。</p>
+  <ul>
+    <li><b>点击进入</b>：网格视图下先看到文件夹，点进去才是游戏；工具栏「← 全部文件夹」退回上一层。</li>
+    <li><b>文件夹封面</b>：默认用组内第一款有封面的游戏，也可以自己换。</li>
+    <li><b>大小三档</b>：小 / 中 / 大，按你的屏幕和习惯挑。</li>
+    <li><b>改名与删除</b>：鼠标移到文件夹上，点 ✎ 改名、点 × 删除。删文件夹不会删游戏，里面的游戏会回到「全部游戏」。</li>
+  </ul>
+
+  <h3>自动分组</h3>
+  <table>
+    <tr><th style="width:34%">用法</th><th>效果</th></tr>
+    <tr><td>在「全部游戏」上右键 → 新建分组</td><td>建一个一级文件夹，自己起名。</td></tr>
+    <tr><td>在一级文件夹上右键 → 自动分组</td><td>按开发商自动建二级文件夹，并把游戏分别挪进去。没有开发商信息的会跳过，先跑一次「补全资料」就好。</td></tr>
+    <tr><td>在二级文件夹上右键 → 自动分组</td><td>按标签自动建三级文件夹。这种文件夹是「视图」，同一个游戏可以同时出现在「丝袜」「妹系」里，不会真的把游戏搬来搬去。</td></tr>
+  </table>
+
+  <h3>标签</h3>
+  <p>右侧「标签统计」栏按数量从多到少列出所有标签，点一下就只看带这个标签的游戏，<b>不受文件夹限制</b>——文件夹管位置，标签管属性，两套互不打架。</p>
+
+  <h3>批量整理</h3>
+  <p>工具栏「选择」进入选择模式，可以点卡片、勾选框，或「全选」当前筛选结果，然后：</p>
+  <ul>
+    <li><b>分组管理</b>：一次把选中的游戏改到某个一级 / 二级文件夹，或全部移出文件夹。</li>
+    <li><b>标签管理</b>：新建标签、从现有标签里勾选，模式可选「添加 / 删除 / 替换」。下方会显示这些游戏共同的标签，点 × 立刻移除。</li>
+    <li><b>批量删除</b>：只删记录，硬盘文件保留。</li>
+  </ul>
+
+  <h3>看图还是看表</h3>
+  <p>网格视图只显示封面和名字，干净；列表视图把评分、标签、最后运行、总时长、占用空间、评论都摊开，适合找细节。每行放几张、每页放几页，全部按窗口大小自动算，窗口拉宽就自动多放一列，不用手动设置。</p>
+
+  <h3>排序</h3>
+  <p>右上角下拉可选：名称、占用空间、运行时长、最后运行、社区评分、我的评分。点旁边的箭头切换升降序，默认「高分在前」。</p>
+  <div class="tip"><b>两种评分的区别：</b>「社区评分」是大众口碑（按 Bangumi 条目评分），「我的评分」是你自己打的分。想找「口碑最好但我还没玩」的，用社区评分倒序；想回看自己最爱的，用我的评分。</div>
+
+  <h3>游戏详情</h3>
+  <p>点卡片弹出详情：左边封面、名字、我的评分与社区评分、开发商；右边简介、你写的评语、标签，以及「评价 / 编辑 / 删除 / 启动」。简介太长会在框内滚动，不会撑破版面。</p>
+</section>
+
+<!-- ============ 4 ============ -->
+<section>
+  <h2><i class="bar"></i><span class="num">04</span>启动与计时</h2>
+
+  <h3>启动游戏</h3>
+  <p>卡片下方或列表里的「启动」按钮。程序会自动开始计时，游戏退出后自动结算，累加到总时长和当天明细。</p>
+  <ul>
+    <li><b>管理员身份运行</b>：个别老游戏必须管理员权限才能启动，勾上即可。</li>
+    <li><b>日语环境运行</b>：日文原版游戏需要转区时勾上，程序会自动调用 Locale Emulator 拉起游戏，照常计时，不用手动右键。</li>
+    <li><b>存档按钮</b>：填了存档文件夹的游戏，卡片上会多一个「存档」，一键打开那个目录。</li>
+  </ul>
+
+  <h3>默认是普通权限，这是故意的</h3>
+  <p>游戏默认以普通权限启动，好处是 <b>Magpie 这类画面拉伸、超分工具不需要管理员权限也能作用到游戏窗口</b>。确实需要管理员的游戏会自动回退到高权限，不会卡住。这个行为可以在「设置 → 启动权限」里关掉。</p>
+
+  <h3>计时不准怎么办</h3>
+  <p>如果游戏是通过第三方启动器间接拉起的，程序可能没捕捉到退出信号，此时在卡片上点「结束记录」手动结算即可。手游的启动器一直挂着也不影响计时——时长按真正在跑的游戏本体算。</p>
+
+  <h3>删除游戏</h3>
+  <p>删除时会先告诉你这条记录对应哪个目录，然后让你选：</p>
+  <ul>
+    <li><b>仅删除记录</b>（默认）：库里不再显示，硬盘上的游戏文件完好。</li>
+    <li><b>连同游戏文件夹一起删</b>：需要额外勾选确认，会红字警告。盘符根目录、Steam 公共库、系统目录一律拒绝执行，防止误删整块硬盘。</li>
+  </ul>
+</section>
+
+<!-- ============ 5 ============ -->
+<section>
+  <h2><i class="bar"></i><span class="num">05</span>统计</h2>
+  <p>「统计」页回答三个问题：我有多少游戏、我一共玩了多久、最近在玩什么。</p>
+
+  <div class="cards">
+    <div class="card"><div class="ct">四张总览卡</div><div class="cd">游戏总数、累计时长、占用空间、正在运行。打开就能看到整体家底。</div></div>
+    <div class="card"><div class="ct">分时段时长</div><div class="cd">今日、本周（周一起算）、本月、今年，实时算，不用手动刷新。</div></div>
+    <div class="card"><div class="ct">游戏统计表</div><div class="cd">每款游戏的评价、各时段时长、累计时长、占用空间。点表头排序，再点一次换方向。</div></div>
+    <div class="card"><div class="ct">时长排行</div><div class="cd">条形图看谁玩得最多，可切日 / 周 / 月 / 年，并显示相对上一期的涨跌：红色上涨、绿色下降，新进榜标「新增」。</div></div>
+  </div>
+
+  <h3>评价与评论</h3>
+  <p>每张卡片上的星形按钮可以打 <b>0–10 分（保留一位小数）</b>，并写一段文字评语。评分会直接显示在卡片上，方便排序和回看。</p>
+  <p>统计页可以一键导出文字版汇总（平均分、各游戏评分、标签、时长、评语），生成在数据目录里的「评价汇总.txt」，发帖、存档、给朋友看都方便。</p>
+
+  <h3>占用空间是真的</h3>
+  <p>占用空间按<b>整个游戏安装目录</b>算，不是只算 exe 所在的小文件夹，所以《赛博朋克 2077》《巫师 3》这类会显示真实的几十 GB，而不是几百 MB。老数据可以在「设置 → 数据管理 → 重新计算占用空间」一键修正。</p>
+</section>
+
+<!-- ============ 6 ============ -->
+<section>
+  <h2><i class="bar"></i><span class="num">06</span>本机配置</h2>
+  <p>侧栏第一行的「本机配置」把电脑的核心信息集中在一页，不用再去装检测软件。</p>
+
+  <table>
+    <tr><th style="width:26%">看什么</th><th>能看到什么</th></tr>
+    <tr><td>核心硬件</td><td>CPU、显卡、内存（容量 + 单/双通道 + 频率）、主板与 BIOS、操作系统。</td></tr>
+    <tr><td>磁盘</td><td>每个分区的容量与占用，并标注它属于哪一块物理硬盘。</td></tr>
+    <tr><td>显示器</td><td>每台显示器一张卡片：型号、接在哪张显卡上、分辨率与刷新率、尺寸、色深、色彩空间、是否支持 HDR。</td></tr>
+    <tr><td>综合评分</td><td>0–100 分与档位（旗舰 / 次旗舰 / 高端 / 中端 / 低端），能看出这台机器大致在什么位置。</td></tr>
+  </table>
+
+  <h3>评分是怎么来的</h3>
+  <ul>
+    <li><b>参考公开跑分</b>：内置主流 CPU / 显卡的公开跑分数据，自动匹配你的型号。</li>
+    <li><b>本机实测（更准）</b>：点「重新跑分」，程序在本地跑约 3 秒的轻量测试（处理器、内存、磁盘），实测结果权重更高。</li>
+    <li><b>规格估算</b>：型号没收录、也没跑分时，按核心数、显存、硬盘类型估一个分数，不会空着。</li>
+  </ul>
+  <div class="tip"><b>关于分数口径：</b>这里的分数来自公开跑分与你这台机器的实测，<b>不是鲁大师分数</b>，只适合横向对比，不必和别人的截图逐分较真。</div>
+
+  <h3>型号库更新</h3>
+  <p>「更新数据库」→「立即更新」，程序会抓取最新的型号与跑分，约 10 秒完成，覆盖几千款型号。断网也不会出错，会继续用内置数据；平时启动后也会在后台自动检查，超过一天才更新一次，不打扰你。</p>
+  <p class="kv">硬件信息只在第一次进入这一页时读取一次，之后走缓存，切换页面不会反复检测。想重新采集就点「重新读取」，工具栏会显示数据是「缓存」还是「刚更新」。</p>
+</section>
+
+<!-- ============ 7 ============ -->
+<section>
+  <h2><i class="bar"></i><span class="num">07</span>外观与背景音乐</h2>
+
+  <h3>配色与背景</h3>
+  <ul>
+    <li><b>预设配色</b>：挑一套就能整体换风格；也可以单独调主色、辅助色、背景色和文字颜色。</li>
+    <li><b>深色 / 浅色 / 跟随系统</b>：跟随系统时会随 Windows 的日夜切换自动变。</li>
+    <li><b>卡片透明度</b>：想让背景图更透、或让卡片更实，拖滑块就行。</li>
+    <li><b>背景图片</b>：选一张图，右侧实时预览，还能调显示强度。图片会存进数据目录，换电脑一起带走。</li>
+  </ul>
+
+  <h3>背景音乐</h3>
+  <p>「颜色设定 / 背景图片」下方的「添加音乐…」支持多选本地歌曲（MP3 / WAV / OGG / M4A / AAC / FLAC）。<b>直接引用你原来的文件，不会复制一份占双倍空间</b>；文件被移动或删掉时，曲目会标记为缺失，重新指回即可，不会悄悄消失。</p>
+  <table>
+    <tr><th style="width:30%">功能</th><th>说明</th></tr>
+    <tr><td>播放控制</td><td>固定在左侧栏底部：播放/暂停、上一首/下一首、拖动进度、音量、循环模式（三态，会记住）。</td></tr>
+    <tr><td>歌词</td><td>同目录的 .lrc 自动关联；本地没有时会联网尽力找一份，找不到就安静跳过。</td></tr>
+    <tr><td>桌面歌词</td><td>独立悬浮在桌面上的歌词条，可换颜色、字体、字号、透明度，可开描边，可显示原文 + 译文两行。</td></tr>
+    <tr><td>播放记忆</td><td>记住上次听到哪首、听到第几秒，下次打开接着放，不用从头开始。</td></tr>
+    <tr><td>切歌淡入淡出</td><td>换歌时音量平滑过渡，不炸耳朵。</td></tr>
+    <tr><td>游戏时自动闪避</td><td>打开后，你从 SynthKeep 启动游戏时音乐自动变小，退出后恢复（默认关闭，可在播放器设置里打开）。</td></tr>
+  </table>
+  <p class="kv">窗口收窄到只剩图标时，侧栏仍保留播放与切歌按钮，不耽误切歌。</p>
+</section>
+
+<!-- ============ 8 ============ -->
+<section>
+  <h2><i class="bar"></i><span class="num">08</span>设置与数据</h2>
+
+  <h3>常用设置</h3>
+  <ul>
+    <li><b>开机自启动</b>：登录 Windows 时自动在后台运行，随时可关。</li>
+    <li><b>启动权限</b>：是否让游戏默认以普通权限启动（原因见「启动与计时」）。</li>
+    <li><b>运行环境</b>：自动找到 Locale Emulator 并读取其中的配置列表，供「日语环境运行」使用；也可以手动指定。</li>
+  </ul>
+
+  <h3>数据管理</h3>
+  <table>
+    <tr><th style="width:34%">按钮</th><th>作用</th></tr>
+    <tr><td>导出数据</td><td>把游戏库、时长、评分、主题、封面打包成一个压缩包，用于备份或换电脑。</td></tr>
+    <tr><td>导入 PotatoVN 数据包</td><td>直接选 PotatoVN 导出的压缩包，不用解压。游戏、时长、评分、封面、分组一起搬过来，导入前会自动备份。</td></tr>
+    <tr><td>导入 SynthKeep 数据包</td><td>恢复本程序导出的包，完整还原游戏库与统计。</td></tr>
+    <tr><td>打开数据目录</td><td>直接跳到存放数据的位置，想手动复制备份就点这个。</td></tr>
+    <tr><td>重新计算占用空间</td><td>游戏搬过目录、或早期数据算得不准时，用它统一重算。</td></tr>
+    <tr><td>恢复初始设置</td><td>清空全部个人数据（游戏库、时长、评分、分组、主题、封面、开机自启），执行后不可撤销，建议先导出备份。</td></tr>
+  </table>
+
+  <h3>数据放在哪</h3>
+  <p>所有资料都在程序目录里的 <b>SynthKeep_Data</b> 文件夹，不上传云端、不需要账号。想备份就复制整个文件夹；想彻底重来就删掉它，下次打开会自动重建。升级新版本时旧数据会被自动兼容，游戏和分组不会丢。</p>
+
+  <h3>换电脑怎么搬</h3>
+  <ul>
+    <li><b>整体搬</b>：把整个程序文件夹（含 SynthKeep_Data）拷过去，直接能用。游戏路径变了的话，逐个改一下启动程序即可。</li>
+    <li><b>只搬数据</b>：在新机器上先跑一次程序，再用「导入 SynthKeep 数据包」恢复。</li>
+  </ul>
+</section>
+
+<!-- ============ 9 ============ -->
+<section>
+  <h2><i class="bar"></i><span class="num">09</span>常见问题</h2>
+
+  <h3>双击完全没反应、打不开</h3>
+  <p>先确认两件事：<b>整个文件夹都解压了</b>（不要只把 SynthKeep.exe 单独拷出来），<b>Windows 是 64 位</b>。这两点没问题还打不开，就在程序目录里运行同目录的 <b>SynthKeepCheck.exe</b>——它会逐项检查系统、运行组件、文件完整性和启动过程，最后生成一份报告。把报告发给作者，基本一眼就能定位。</p>
+  <p>如果连这个检测工具本身都打不开（双击毫无反应），说明系统在更靠前的一步就把程序拦住了。这时运行同目录的 <b>SynthKeepCheck.bat</b>——它只是一段系统脚本，不需要任何运行组件，几乎不可能跑不起来。它同样会在桌面生成一份报告。</p>
+  <p>最常见的原因只有一个：<b>缺少 Microsoft Edge WebView2 运行时</b>。Windows 11 一般自带，Windows 10 如果卸载过 Edge（或用的是精简版系统）就会缺失。遇到这种情况程序会直接弹窗提示，按提示装一次即可，装完不用重启。</p>
+
+  <h3>双击没反应 / 提示已在运行</h3>
+  <p>它已经在后台或托盘里了。到任务栏、托盘找一下图标，双击即可。只有托盘右键「退出程序」才真正结束进程。</p>
+
+  <h3>杀毒软件报毒</h3>
+  <p>个人开发、没有购买签名证书的程序常被误报。加入信任或白名单即可，程序不需要联网账号，也不改动系统文件。</p>
+
+  <h3>自动补资料失败 / 没有封面</h3>
+  <p>这一步需要联网，而且部分资料站需要代理才能访问。开着代理（含加速器）再试一次通常就好了；程序会自己找可用的代理端口，不用手动填。单个来源失败不会影响其他来源，也不会中断整批处理。</p>
+
+  <h3>导入后有的游戏没被识别成游戏</h3>
+  <p>个别游戏的目录结构和工具软件很像，可能被保守地跳过了。用「手动添加游戏」指定它的主程序即可，一次就好。</p>
+
+  <h3>桌面歌词没出现 / 关不掉</h3>
+  <p>先在设置里确认开关是开的；如果屏幕上没有，检查是不是被其他全屏程序挡住了。桌面歌词是独立浮窗，点它的 × 会一次关闭，之后从播放器设置里重新打开即可。</p>
+
+  <h3>时长没有记录</h3>
+  <p>通过第三方启动器间接启动的游戏可能捕捉不到退出。回到卡片点「结束记录」手动结算；也确认程序没有被任务管理器强制结束（那样来不及写回数据）。</p>
+
+  <h3>能装在 U 盘 / 移动硬盘吗</h3>
+  <p>可以，程序与数据都在同一个文件夹里，整个目录拷走就能用。但游戏时长是按本机记录保存的，换机器不会合并。</p>
+
+  <div class="footer-note">
+    SynthKeep 5.1 · 本说明只介绍功能与用法。程序持续更新，若界面文字与本说明略有出入，以程序内的实际显示为准。
+  </div>
+</section>
+
+</body>
+</html>
