@@ -558,7 +558,13 @@ class BgmCallbackHandler(BaseHTTPRequestHandler):
                 valid_states = set(_bgm_states) | ({_bgm_state} if _bgm_state else set())
                 fresh = [s for s in valid_states
                          if now - _bgm_state_ts.get(s, 0) <= 300]
-                if (not state or state not in fresh or state in _bgm_state_used):
+                # v5.2.1：同一 state 重复回调（授权页刷新/重试/多标签页）幂等处理——
+                # 直接复用已有结果，绝不重新 exchange，也不把真实错误（如网络 502）
+                # 覆盖成「state 无效或已使用」。code 是一次性的，重放必然失败；
+                # 复用本机已有的授权结果不会带来安全风险（token 已存本地 settings）。
+                if state and state in _bgm_state_used and _bgm_result is not None:
+                    res = _bgm_result
+                elif (not state or state not in fresh or state in _bgm_state_used):
                     res = {"ok": False, "msg": "授权校验失败（state 无效或已使用），请重新点登录"}
                 else:
                     _bgm_state_used.add(state)   # 一次性消费，防重放

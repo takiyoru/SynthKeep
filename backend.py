@@ -6435,6 +6435,8 @@ class Api:
         if not code:
             return {"ok": False, "msg": "授权码为空"}
         _cid, _sec = _bgm_keys()
+        if not _cid or not _sec:
+            return {"ok": False, "msg": "未配置 Bangumi 应用凭据（请在 SynthKeep_Data/settings.json 填入 bgm_client_id / bgm_client_secret）"}
         try:
             txt = _http_text("https://bgm.tv/oauth/access_token", {
                 "grant_type": "authorization_code",
