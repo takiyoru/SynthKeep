@@ -453,8 +453,9 @@ BGM_CALLBACK_PORT = 17321
 BGM_REDIRECT_URI = "http://localhost:%d/callback" % BGM_CALLBACK_PORT
 _bgm_state = ""          # OAuth state，防跨站
 _bgm_states = []         # v3.9 最近生成过的 state（兼容多次点击/残留标签页）
-_bgm_state_used = set()  # v4.3.10：已消费的 state（一次性，防重放）
-_bgm_state_ts = {}       # v4.3.10：state -> 生成时间（5 分钟过期）
+_bgm_codes_used = set()  # v5.2.2：已换取过的授权码（一次性，防重放；取代旧的一次性 state 作废）
+_bgm_state_ts = {}       # state -> 生成时间（v5.2.2 有效期 5 分钟 → 15 分钟：Bangumi 站内重新登录耗时会超过 5 分钟）
+_bgm_exchange_lock = threading.Lock()  # v5.2.2：串行化换 token，杜绝并发回调对同一 code 双重 exchange
 _bgm_callback_server = None
 _bgm_result = None       # {"ok":bool, "msg":str, "username":str}
 _bgm_url = ""            # v3.7 本次授权页 URL（窗口被带偏时用它送回）
@@ -551,32 +552,40 @@ class BgmCallbackHandler(BaseHTTPRequestHandler):
                 res = {"ok": False, "msg": "授权被取消或失败：" + err[:60]}
             else:
                 # v4.3.10：无条件精确校验 state（CSRF 防护）。
-                # 命中「最近生成的 state」之一，且未消费、未过期（5 分钟）才通过。
-                # 此前仅当「state 不匹配且 _bgm_result 非 None」才拒绝，而等待窗口内
-                # _bgm_result 恒为 None → 任意伪造 state 都能换 token。
+                # v5.2.2：state 有效期 15 分钟，且不再一次性作废——同一授权页刷新/重发
+                # 的回调依然合法，杜绝并发回调被误判成「state 已使用」的假报错。
+                # 防重放改由「按 code 去重」承担：同一 code 绝不重复换 token。
                 now = time.time()
                 valid_states = set(_bgm_states) | ({_bgm_state} if _bgm_state else set())
                 fresh = [s for s in valid_states
-                         if now - _bgm_state_ts.get(s, 0) <= 300]
-                # v5.2.1：同一 state 重复回调（授权页刷新/重试/多标签页）幂等处理——
-                # 直接复用已有结果，绝不重新 exchange，也不把真实错误（如网络 502）
-                # 覆盖成「state 无效或已使用」。code 是一次性的，重放必然失败；
-                # 复用本机已有的授权结果不会带来安全风险（token 已存本地 settings）。
-                if state and state in _bgm_state_used and _bgm_result is not None:
-                    res = _bgm_result
-                elif (not state or state not in fresh or state in _bgm_state_used):
-                    res = {"ok": False, "msg": "授权校验失败（state 无效或已使用），请重新点登录"}
+                         if now - _bgm_state_ts.get(s, 0) <= 900]
+                if (not state or state not in fresh):
+                    res = {"ok": False, "msg": "授权校验失败（state 无效或已过期），请重新点登录"}
+                elif code and code in _bgm_codes_used:
+                    # 同一 code 已换取过：幂等复用已有结果（真实成功或真实失败原因）。
+                    res = _bgm_result or {"ok": False, "msg": "该授权码已处理过，请重新点登录"}
                 else:
-                    _bgm_state_used.add(state)   # 一次性消费，防重放
-                    r = getattr(self.server, "api", None)
-                    got = r.bgm_oauth_exchange(code) if r else {"ok": False, "msg": "后端未就绪"}
-                    res = {"ok": bool(got.get("ok")),
-                           "msg": got.get("msg") or "",
-                           "username": got.get("username") or ""}
+                    # v5.2.2：加锁串行化——并发回调（WebView 等不到响应重发）时，
+                    # 第二个线程等第一个换完再进来，命中 code 去重复用结果，
+                    # 既不会对同一 code 双重 exchange，也不会在 exchange 进行中
+                    # 误报「state 无效」覆盖真实结果。
+                    with _bgm_exchange_lock:
+                        if code in _bgm_codes_used:
+                            res = _bgm_result or {"ok": False, "msg": "该授权码已处理过，请重新点登录"}
+                        else:
+                            r = getattr(self.server, "api", None)
+                            got = r.bgm_oauth_exchange(code) if r else {"ok": False, "msg": "后端未就绪"}
+                            _bgm_codes_used.add(code)
+                            _bgm_log("exchange ok=%s msg=%s" % (bool(got.get("ok")), (got.get("msg") or "-")[:60]))
+                            res = {"ok": bool(got.get("ok")),
+                                   "msg": got.get("msg") or "",
+                                   "username": got.get("username") or ""}
         except Exception as e:
             res = {"ok": False, "msg": "处理回调失败：" + str(e)[:80]}
 
-        if not (_bgm_result and _bgm_result.get("ok")):
+        # v5.2.2：成功必覆盖、失败只在没有结论时写入——
+        # 并发回调的假错误永远盖不掉真实结果（包括网络往返慢时后到的成功）。
+        if res and (res.get("ok") or _bgm_result is None):
             _bgm_result = res
 
         ok = bool(_bgm_result and _bgm_result.get("ok"))
@@ -636,10 +645,10 @@ def bgm_oauth_begin(api):
         return {"ok": False, "msg": "本地端口 %d 被占用，请关闭占用它的程序后重试" % BGM_CALLBACK_PORT}
     except Exception as e:
         return {"ok": False, "msg": "启动登录失败：" + str(e)[:120]}
-    # v4.3.10：复用旧 state 前先确认它未过期、未消费，否则重新生成
+    # v4.3.10：复用旧 state 前先确认它未过期，否则重新生成
+    # v5.2.2：state 不再一次性作废，有效期与回调侧一致为 15 分钟
     reusable = (_bgm_result is None and _bgm_url and _bgm_state
-                and _bgm_state not in _bgm_state_used
-                and time.time() - _bgm_state_ts.get(_bgm_state, 0) <= 300)
+                and time.time() - _bgm_state_ts.get(_bgm_state, 0) <= 900)
     if reusable:
         return {"ok": True, "url": _bgm_url, "reused": True}
     _bgm_result = None
