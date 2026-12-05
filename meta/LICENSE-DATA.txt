@@ -1,0 +1,26 @@
+SynthKeep 本地资料库（synthkeep-meta.sqlite）
+================================================
+
+本数据库由 VNDB（https://vndb.org）的公开数据构建，是 VNDB 数据库的衍生数据库。
+
+许可（与 VNDB 数据许可一致）：
+  Open Database License (ODbL) v1.0
+  https://opendatacommons.org/licenses/odbl/1-0/
+  Database Contents License (DbCL) v1.0
+  https://opendatacommons.org/licenses/dbcl/1-0/
+
+你可以在 ODbL 条款下复制、分发、修改本数据库，包括商业使用；
+如果公开分发修改后的版本，需同样以 ODbL 授权，并保留本声明与来源说明。
+
+来源声明（ODbL 4.3 要求的 attribution）：
+  Contains information from VNDB, which is made available
+  here under the Open Database License (ODbL).
+
+数据集内容：
+  - 作品标识、多语言标题与别名、发售日、评分、开发商、标签权重、外链、封面 URL
+  - 不含封面图片文件，不含 VNDB 用户数据
+
+构建方式：
+  meta/build_meta_db.py（仅依赖 Python 标准库）
+
+本声明不影响 SynthKeep 应用代码的许可；ODbL 仅约束数据库本身。
